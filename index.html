@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Котокликер</title>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Котоклик</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 body{font-family:system-ui,sans-serif;color:#4a2c22;background:repeating-linear-gradient(90deg,#b96a4e 0 36px,#c57759 36px 50px);min-height:100vh;user-select:none;-webkit-user-select:none;text-align:center}
@@ -101,8 +101,13 @@ if(from.startsWith('ref_')&&s.id&&from!=='ref_'+s.id&&!s.ref&&!s.start){s.ref=fr
 if(!s.v2){s.v2=1;s.gold=0;save()}
 const rnd=v=>Math.round(v*100)/100;
 const gold=v=>{s.gold=rnd(s.gold+v);return v};
+// каналы спонсоров: ['Название','https://t.me/...']
+const CHANNELS=[];
+let seen=[];
+const gate=()=>CHANNELS.length>0&&!s.sub;
 function view(){const f=Math.ceil(s.food);
-if(!s.start)return `<div class="box"><h1>🐈‍⬛ Котокликер ${COIN}</h1><small>Новогодняя версия 🎄</small></div><svg viewBox="80 120 250 320" style="height:240px">${cat()}</svg><div class="box" style="text-align:left"><b>Что тут делать</b><small>Заведи котика, тапай по нему и копи монеты. Меняй их на звёздочки 🌟 для подарков Telegram (выдача скоро).</small><b>Правила</b><small>• Корми кота: на нуле он засыпает на 1 день.<br>• Зелёную точку жми за 2,5 секунды: следующий тап будет x2.5, пропустишь — минуту доход вдвое меньше.<br>• Автокликеры запрещены.</small></div><input id="name" maxlength="20" placeholder="Назови кота"><div class="box">${COL.map((c,i)=>`<button data-a="col${i}" style="width:48px;height:48px;margin:6px;background:${c};border:4px solid ${s.color===i?'#d7263d':'#ccc'}"></button>`).join('')}</div>${btn('start','Начать')}`;
+if(gate())return `<div class="box"><h2>Подпишись на спонсоров</h2><small>и заходи к котику 🎄</small></div>`+CHANNELS.map((c,i)=>row(c[0],seen.includes(i)?'открыт':'канал спонсора',btn('ch'+i,'Подписаться'))).join('')+btn('sub','Я подписался',seen.length<CHANNELS.length);
+if(!s.start)return `<div class="box"><h1>🐈‍⬛ Котоклик ${COIN}</h1><small>Новогодняя версия 🎄</small></div><svg viewBox="80 120 250 320" style="height:240px">${cat()}</svg><div class="box" style="text-align:left"><b>Что тут делать</b><small>Заведи котика, тапай по нему и копи монеты. Меняй их на звёздочки 🌟 для подарков Telegram (выдача скоро).</small><b>Правила</b><small>• Корми кота: на нуле он засыпает на 1 день.<br>• Зелёную точку жми за 2,5 секунды: следующий тап будет x2.5, пропустишь — минуту доход вдвое меньше.<br>• Автокликеры запрещены.</small></div><input id="name" maxlength="20" placeholder="Назови кота"><div class="box">${COL.map((c,i)=>`<button data-a="col${i}" style="width:48px;height:48px;margin:6px;background:${c};border:4px solid ${s.color===i?'#d7263d':'#ccc'}"></button>`).join('')}</div>${btn('start','Начать')}`;
 if(s.dead){const h=Math.max(0,Math.ceil((s.dead+DAY-Date.now())/36e5));return `<div class="box"><div class="big">🪦</div><h2>Котик уснул навсегда…</h2><p>Перерождение через ${Math.floor(h/24)} д ${h%24} ч</p></div>`}
 const money=`<div class="box"><h2>${COIN} ${fmt(s.fish)} · 🌟 ${s.gold}</h2><small>+${tapValue()} за тап</small></div>`,back=btn('go','‹ Назад',0,'');
 if(shop==='set')return back+row('Звук','',btn('mute',s.mute?'Выкл':'Вкл'))+row('Снег','эффект',btn('fx',s.fx?'Вкл':'Выкл'))+row('Вибрация','',btn('vib',s.vib?'Вкл':'Выкл'))+row('Поддержка и канал','скоро','')+`<div class="box">Твой ID: ${s.id||'открой игру через Telegram'}</div>`;
@@ -110,7 +115,7 @@ if(shop==='lvl'){const fold=(k,n,d,body)=>btn('fd'+k,(folder===k?'📂 ':'📁 '
 const ups=ids=>ids.map(i=>row(UP[i][0],UP[i][1]+', ур. '+s.up[i],btn('up'+i,fmt(price(i)),s.fish<price(i)))).join('');
 return back+money+fold(0,'Уровень котика',`ур. ${s.lv}, ${s.xp} из 100 XP`,`<div class="box">${bar(s.xp)}<small>+1 XP за каждые 500 натапанных монет</small></div>`+XP.map((x,i)=>row(x[0]+' XP','опыт',btn('xp'+i,fmt(x[1]),s.fish<x[1]))).join(''))+fold(1,'Сила тапа',`сейчас +${power()} за тап`,ups([0,1,2]))}
 if(tab==='Кот')return `<div class="row">${btn('goset','⚙️',0,'')}<b class="box">${s.name.replace(/</g,'&lt;')||'Котик'}, ур. ${s.lv}${bar(s.xp)}<small>${s.xp} из 100 XP</small></b>${btn('golvl','⬆️ Улучшения')}</div>${money}${room()}<div class="box">Сытость ${f}%${bar(f)}</div>`;
-if(tab==='Друзья')return `<h2 class="box">Друзья</h2><div class="box"><svg viewBox="80 120 250 320" style="height:200px">${cat()}</svg><b>Позови друга в Котокликер</b><small>друг получит 30 000 монет. Награда 50 000 тебе: скоро</small></div>${btn('ref','Пригласить друга')}`;
+if(tab==='Друзья')return `<h2 class="box">Друзья</h2><div class="box"><svg viewBox="80 120 250 320" style="height:200px">${cat()}</svg><b>Позови друга в Котоклик</b><small>друг получит 30 000 монет. Награда 50 000 тебе: скоро</small></div>${btn('ref','Пригласить друга')}`;
 if(tab==='Задания')return `<h2 class="box">Приветственные</h2>`+(gift&&!s.got.includes(0)?`<div class="box row">${[0,1,2].map(i=>btn('box'+i,`<svg viewBox="0 0 80 80"><rect x="12" y="34" width="56" height="40" rx="5" fill="${['#d7263d','#2f7d55','#5a4aa8'][i]}"/><rect x="7" y="25" width="66" height="14" rx="4" fill="${['#ff5a6e','#46a877','#7c6bd0'][i]}"/><path d="M40 25v49" stroke="#ffd23f" stroke-width="10"/><path d="M40 25q-24-4-18-17q12-4 18 17q6-21 18-17q6 13-18 17z" fill="#ffd23f" stroke="#d99a06" stroke-width="2"/><g fill="#fff"><circle cx="23" cy="50" r="2.5"/><circle cx="58" cy="62" r="2.5"/><circle cx="27" cy="66" r="2"/><circle cx="56" cy="47" r="2"/></g></svg>`,0,'gbox')).join('')}</div>`:row('Ежедневный подарок','выбери коробку',btn('gift',s.got.includes(0)?'✓':'Открыть',s.got.includes(0))))+TASKS().map((q,i)=>i?row(q[0],q[1],btn('task'+i,s.got.includes(i)?'✓':'+'+q[2]+' 🌟',!q[3]||s.got.includes(i))):'').join('')+'<h2 class="box">Спонсорские</h2>'+row('Подписки на каналы','скоро появятся','');
 if(tab==='Гардероб'){const it=ITEMS[look],has=s.own.includes(look),on=s.worn[it[1]]===look;return money+`<svg viewBox="0 0 390 420" style="background:#6b4129;border-radius:20px"><path d="M30 50h330" stroke="#ccc" stroke-width="8"/>${['#d7263d','#2f7d55','#3fa7ff','#ffd23f','#5a4aa8','#ff8fab'].map((c,i)=>`<path d="M${50+i*56} 60h36l10 100h-56z" fill="${c}"/>`).join('')}<g transform="translate(0 -20)">${cat(look)}</g></svg><div class="box row">${btn('prev','‹')}<b>${it[0]}, ${look+1} из ${ITEMS.length}<small>${it[3]?'бонус +'+it[3]+' за тап':'без бонуса'}</small></b>${btn('next','›')}</div>${btn('buy',has?'Куплено':'Купить за '+fmt(it[2]),has||s.fish<it[2])} ${btn('wear',on?'Снять':'Надеть',!has,'')}`}
 if(shop==='food')return back+money+hall('Продуктовая лавка','#e9b98a','🧑‍🍳',['🥛','🧀','🍞','🥕','🐟','🍗','🍊','🍪'])+'<div class="grid">'+FOOD.map((x,i)=>card(x[0],x[1],'сытость +'+x[2]+'%',btn('food'+i,fmt(x[3]),s.fish<x[3]||f>=100))).join('')+'</div>';
@@ -121,7 +126,7 @@ const $=id=>document.getElementById(id);let prev='';
 function draw(anim){key=shop||tab,html='<div class="lights">'+'<i></i>'.repeat(12)+'</div>'+view(),m=$('m');
 document.body.className=shop;$('snow').hidden=!s.fx;
 if(anim||html!==prev&&document.activeElement.id!=='name'){m.style.setProperty('--d',-(Date.now()%60000)/1000+'s');m.innerHTML=prev=html;if($('name')){$('name').value=s.name;$('name').oninput=e=>{s.name=e.target.value;save()}}}
-$('n').hidden=!s.start;if(!$('n').innerHTML)$('n').innerHTML=['Друзья','Задания','Кот','Магазин','Гардероб'].map(t=>btn('tab'+t,t,0,'')).join('');
+$('n').hidden=!s.start||gate();if(!$('n').innerHTML)$('n').innerHTML=['Друзья','Задания','Кот','Магазин','Гардероб'].map(t=>btn('tab'+t,t,0,'')).join('');
 [...$('n').children].forEach(b=>b.className=b.textContent===tab?'on':'')}
 function fly(t,c,x,y){const e=document.createElement('span');e.className=c;e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),800)}
 function burn(){s.slow=Date.now()+60000;toast('Точка пропущена: минуту доход вдвое меньше');if(dot){dot.el.remove();dot=null}lastDot=Date.now();save()}
@@ -139,10 +144,12 @@ if(now-lastTap>15000)lastDot=now;lastTap=now;if(!dot&&now-lastDot>15000)makeDot(
 fly(Math.random()<.15?'мррр':'мяу','meow',e.clientX+Math.random()*120-60,e.clientY-30);
 if(s.vib){tg&&tg.HapticFeedback?tg.HapticFeedback.impactOccurred('light'):navigator.vibrate&&navigator.vibrate(15)}save();return draw()}
 el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a,i=+a.slice(-1);let anim=false;
+if(a==='start'&&!String(s.name).trim()){toast('Сначала назови котика 🐾');$('name').focus();return}
 if(dot){dot.el.remove();if(Date.now()-dot.t>2500){burn()}dot=null}
 if(a==='help')help=!help;else if(a.startsWith('fd'))folder=folder===i?-1:i;
-else if(a==='ref'){if(!BOT||!s.id)toast('Приглашения скоро заработают');else{const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+BOT+'?startapp=ref_'+s.id)+'&text='+encodeURIComponent('Заведи котика в Котокликере!');tg&&tg.openTelegramLink?tg.openTelegramLink(u):open(u)}}
+else if(a==='ref'){if(!BOT||!s.id)toast('Приглашения скоро заработают');else{const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+BOT+'?startapp=ref_'+s.id)+'&text='+encodeURIComponent('Заведи котика в Котоклике!');tg&&tg.openTelegramLink?tg.openTelegramLink(u):open(u)}}
 else if(a==='gift')gift=true;else if(a.startsWith('box')){const w=[0.2,0.5,1][Math.floor(Math.random()*3)];const got=gold(w);s.got.push(0);gift=false;toast('В коробке '+got+' 🌟')}
+else if(a.startsWith('ch')){const u=CHANNELS[i][1];tg&&tg.openTelegramLink?tg.openTelegramLink(u):open(u);if(!seen.includes(i))seen.push(i)}else if(a==='sub'){s.sub=true;anim=true}
 else if(a.startsWith('tab')){tab=a.slice(3);shop='';anim=true}
 else if(a.startsWith('go')){shop=a.slice(2);anim=true}
 else if(a.startsWith('col'))s.color=i;
@@ -156,7 +163,7 @@ else if(a.startsWith('up')){s.fish-=price(i);s.up[i]++;s.bought++}
 else if(a.startsWith('xp')){s.fish-=XP[i][1];addXp(XP[i][0])}
 else if(a==='swap'){s.fish-=50000;gold(0.5)}
 else if(a.startsWith('task')){gold(TASKS()[i][2]);s.got.push(i)}
-if(a.startsWith('tab')){const c=document.createElement('div');c.className='curtain';c.innerHTML=`<svg viewBox="55 80 280 260"><circle cx="195" cy="230" r="128" fill="#ffe9b0"/>${cat()}</svg><b>Котокликер</b><div class="paws"><i>🐾</i><i>🐾</i><i>🐾</i></div>`;document.body.appendChild(c);setTimeout(()=>c.remove(),800)}
+if(a.startsWith('tab')){const c=document.createElement('div');c.className='curtain';c.innerHTML=`<svg viewBox="55 80 280 260"><circle cx="195" cy="230" r="128" fill="#ffe9b0"/>${cat()}</svg><b>Котоклик</b><div class="paws"><i>🐾</i><i>🐾</i><i>🐾</i></div>`;document.body.appendChild(c);setTimeout(()=>c.remove(),800)}
 tone(anim?[520,780]:[660,990,1320],anim?.18:.25);if(anim)help=false;save();draw(anim)});
 setInterval(()=>{if(dot&&Date.now()-dot.t>2500)burn();tick();draw()},1000);tick();draw(true);
 </script></body></html>
