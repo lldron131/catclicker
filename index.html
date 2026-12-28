@@ -95,7 +95,7 @@ const house=(a,n,c,r)=>`<button class="house" data-a="go${a}"><svg viewBox="0 0 
 ${[76,186].map(x=>`<rect x="${x}" y="136" width="38" height="36" rx="4" fill="#ffd97a" stroke="#f4d6a8" stroke-width="4"/><path d="M${x+19} 136v36M${x} 154h38" stroke="#f4d6a8" stroke-width="3"/><rect x="${x-4}" y="172" width="46" height="7" rx="3" fill="#fff"/>`).join('')}
 <path d="M62 98q22 16 44 0t44 0t44 0t44 0" fill="none" stroke="#2f6b4a" stroke-width="3"/>${[84,128,172,216].map((x,i)=>`<circle class="lamp" style="animation-delay:-${i*.5}s" cx="${x}" cy="106" r="4" fill="#ff5a5f"/>`).join('')}
 <path d="M0 198q60-18 130-2t170-4v28H0z" fill="#fff"/></svg></button>`;
-const BOT=''; // юзернейм бота без @
+const BOT='kotoklik_bot'; // юзернейм бота без @
 const from=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
 if(from.startsWith('ref_')&&s.id&&from!=='ref_'+s.id&&!s.ref&&!s.start){s.ref=from.slice(4);s.fish+=30000;save()}
 if(!s.v2){s.v2=1;s.gold=0;save()}
