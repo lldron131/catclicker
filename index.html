@@ -56,6 +56,8 @@ button.red{background:linear-gradient(#ee3b52,#c01f36);box-shadow:0 4px 0 #8c162
 .spot{display:flex;align-items:center;margin:8px -8px;background:radial-gradient(closest-side,#ffe9a0cc,#ffe9a000)}.spot svg{flex:1;height:270px;min-width:0}.arr{width:52px;height:52px;border-radius:50%;font-size:32px;line-height:1;padding:0;box-shadow:0 4px 0 #0004}.iname{color:#fff;text-shadow:0 3px 0 #7a3d28}
 .chips{display:flex;gap:10px;overflow-x:auto;padding:14px 4px}.chips button{flex:none;width:76px;padding:6px;border:3px solid transparent}.chips .sel{border-color:#ffd23f;transform:scale(1.08)}.chips svg{height:52px}.chips small{font-size:11px}button.cta:disabled{filter:grayscale(.8)}
 .title{margin-bottom:10px}.pill{display:inline-block}
+textarea{width:100%;height:150px;border:3px solid #ffd23f;border-radius:20px;padding:12px;font:16px system-ui;background:#f4d6a8;color:#4a2c22;user-select:text;-webkit-user-select:text}input[type=number]{margin-top:8px}
+.stat div{font-size:30px}.stat b{font-size:26px;display:block}.ucard{text-align:left}.ava{width:42px;height:42px;border-radius:50%;background:#2c2466;color:#fff;display:grid;place-items:center;font-weight:900}.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.acts button{background:#fff3;border:2px solid #4a2c2233;padding:8px;font-size:14px}.acts .red{border:0;background:#d7263d;color:#fff}.acts .plus{background:#3ecf6a}.seg button{font-size:12px;padding:8px 2px}
 </style></head><body><div id="snow"></div><main id="m"></main><nav id="n"></nav><script>
 const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
 const DAY=864e5,today=()=>new Date().toDateString();
@@ -139,8 +141,23 @@ const own=()=>s.fish-Math.min(s.locked||0,s.fish);
 // траты сначала уменьшают подаренные монеты
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.dataset.a==='swap')return;const before=s.fish;queueMicrotask(()=>setTimeout(()=>{if(s.fish<before&&!el.dataset.a.startsWith('tr:')){s.locked=Math.max(0,(s.locked||0)-(before-s.fish));save();draw()}},0))},true);
 const order=async()=>{if(s.gold<15)return;const r=await api('/withdraw');if(r&&r.ok){s.gold=Math.round((s.gold-15)*100)/100;req=1;save();toast('Заявка принята 🧸')}else toast(r&&r.error||'нет связи');draw()};
-let admAmt='';
-const act=async(path,body)=>{const r=await api(path,body);toast(r&&r.ok?'Готово':'Не вышло: '+(r&&(r.info||r.error)||'нет связи'));const l=await api('/admin');people=l&&l.list||[];draw()};
+let admAmt='',admText='',admFind='',admTab=0,stats={},sure=false,sending_='';
+const loadAdm=async()=>{const l=await api('/admin');people=l&&l.list||[];stats=l&&l.stats||{};draw()};
+const uCard=u=>`<div class="box ucard"><div class="row"><div class="ava">${esc(u.name||'?')[0]}</div><div style="flex:1"><b>${esc(u.name)}${u.banned?' ⛔':''}</b><small>ID ${u.id}</small></div><span class="pill">${COIN} ${fmt(u.coins)}</span></div><small>Подписок ${u.subs} · подозрений ${u.flags}</small>${u.req==1?btn('s:'+u.id,'🎁 Отправить мишку',0,'cta'):''}<div class="acts">${btn('g:'+u.id+':1','➕ Пополнить',0,'plus')}${btn('g:'+u.id+':-1','➖ Забрать',0,'')}${btn('ad:one:'+u.id,'✉️ Написать',0,'')}${btn('b:'+u.id+':'+(u.banned?0:1),u.banned?'✅ Разбанить':'⛔ Бан')}</div></div>`;
+function admView(){const tabs=['📊 Обзор','👥 Игроки','🎁 Заявки','✉️ Рассылка'];
+let v='<h1 class="title">Админка</h1><div class="seg">'+tabs.map((t,i)=>btn('ad:tab:'+i,t,0,admTab===i?'on':'')).join('')+'</div>';
+if(!people)return v+'<div class="box">Загрузка…</div>';
+if(admTab===0)return v+'<div class="grid">'+[['👥',stats.players,'игроков'],['🚀',stats.all,'нажали старт'],['🔥',stats.day,'активны за сутки'],['💰',fmt(stats.coins||0),'монет у всех'],['⛔',stats.banned,'в бане'],['🎁',stats.req,'заявок']].map(x=>`<div class="box stat"><div>${x[0]}</div><b>${x[1]??0}</b><small>${x[2]}</small></div>`).join('')+'</div>'+btn('ad:reload','🔄 Обновить',0,'cta')+btn('hook','✉️ Включить приветствие /start',0,'');
+if(admTab===3)return v+`<textarea placeholder="Текст сообщения" maxlength="3500" oninput="admText=this.value;sure=false">${esc(admText)}</textarea><div class="note">Получат все, кто нажал старт: ${stats.all||0}</div>${btn('ad:test','👀 Проверить на себе',0,'')}${btn('ad:send',sure?'❗ Точно отправить всем':'📣 Отправить всем',!!sending_,'cta')}${sending_?`<div class="box">${sending_}</div>`:''}`;
+const money=`<input type="number" inputmode="numeric" placeholder="Сумма монет для ➕ и ➖" value="${admAmt}" oninput="admAmt=this.value">`;
+if(admTab===2){const r=people.filter(u=>u.req==1);return v+(r.length?r.map(uCard).join(''):'<div class="box">Заявок нет</div>')}
+const f=admFind.trim().toLowerCase(),list=people.filter(u=>!f||String(u.id).includes(f)||String(u.name).toLowerCase().includes(f));
+return v+`<div class="row"><input placeholder="Имя или ID" value="${esc(admFind).replace(/"/g,'')}" oninput="admFind=this.value">${btn('ad:find','🔍')}</div>`+money+list.slice(0,50).map(uCard).join('')}
+async function broadcast(){const text=admText.trim();let after=0,sent=0,total=0;sending_='Отправляю…';draw(true);
+for(;;){const r=await api('/admin/msg',{text,after});if(!r||!r.ok){sending_='Ошибка: '+(r&&r.error||'нет связи')+'. Отправлено '+sent;break}sent+=r.sent;total+=r.total;after=r.last;sending_=`Отправлено ${sent} из ${total}`;if(!r.more){toast('Рассылка готова: '+sent);admText='';break}draw(true)}
+draw(true);setTimeout(()=>{sending_='';draw()},5000)}
+function admAct(a){const [,k,x]=a.split(':');if(k==='tab')admTab=+x;else if(k==='reload')loadAdm();else if(k==='test'){admText.trim()?act('/admin/msg',{text:admText,to:s.id}):toast('Впиши текст')}else if(k==='one'){admText.trim()?act('/admin/msg',{text:admText,to:+x}):(admTab=3,toast('Впиши текст и вернись к игроку'))}else if(k==='send'){if(!admText.trim())toast('Впиши текст');else if(!sure)sure=true;else{sure=false;broadcast()}}draw(true)}
+const act=async(path,body)=>{const r=await api(path,body);toast(r&&r.ok?'Готово':'Не вышло: '+(r&&(r.info||r.error)||'нет связи'));await loadAdm()};
 function view(){
 if(s.banned)return '<div class="box"><div class="big">⛔</div><h3>Аккаунт заблокирован</h3></div>';const f=Math.ceil(s.food);
 if(gate())return `<div class="box"><h2>Загляни к спонсору</h2><small>и заходи к котику 🎄</small></div>`+CHANNELS.map((c,i)=>row(c[0],seen.includes(i)?'открыт':'спонсор игры',btn('ch'+i,'Открыть'))).join('')+btn('sub','Продолжить',seen.length<CHANNELS.length);
@@ -148,7 +165,7 @@ if(!s.start)return `<h1 class="title">Котоклик ${COIN}</h1><span class="
 if(s.dead){const h=Math.max(0,Math.ceil((s.dead+DAY-Date.now())/36e5));return `<div class="box"><div class="big">🪦</div><h2>Котик уснул навсегда…</h2><p>Перерождение через ${Math.floor(h/24)} д ${h%24} ч</p></div>`}
 const money=`<div class="box"><h2>${COIN} ${fmt(s.fish)} · 🌟 ${s.gold}</h2><small>+${tapValue()} за тап</small></div>`,back=btn('go','‹ Назад',0,'');
 if(shop==='rules')return back+RULES;
-if(shop==='adm')return back+`<h2 class="box">Админ</h2>`+btn('hook','✉️ Включить приветствие /start',0,'cta')+`<input type="number" inputmode="numeric" placeholder="Сумма монет" value="${admAmt}" oninput="admAmt=this.value">`+(people?people.map(u=>`<div class="box"><b>${esc(u.name)}${u.banned?' ⛔':''}</b><small>ID ${u.id} · ${fmt(u.coins)} монет · подозрений ${u.flags} · подписок ${u.subs}</small>${u.req==1?btn('s:'+u.id,'🎁 Отправить мишку',0,'cta'):''}${btn('g:'+u.id+':1','➕ Пополнить',0,'')} ${btn('g:'+u.id+':-1','➖ Забрать',0,'')} ${btn('b:'+u.id+':'+(u.banned?0:1),u.banned?'Разблокировать':'Заблокировать')}</div>`).join(''):'<div class="box">Загрузка…</div>');
+if(shop==='adm')return back+admView();
 if(shop==='set')return (s.admin?btn('goadm','🛠 Админ-панель'):'')+back+row('Звук','',btn('mute',s.mute?'Выкл':'Вкл'))+row('Снег','эффект',btn('fx',s.fx?'Вкл':'Выкл'))+row('Вибрация','',btn('vib',s.vib?'Вкл':'Выкл'))+row('Поддержка и канал','скоро','')+`<div class="box">Твой ID: ${s.id||'открой игру через Telegram'}</div>`;
 if(shop==='lvl'){const tabb=(k,n)=>btn('fd'+k,n,0,folder===k?'on':'');
 const item=(ic,n,d,badge,a,cost,cls)=>`<div class="up ${cls}"><div class="ic">${ic}${badge?`<i>${badge}</i>`:''}</div><div class="tx"><b>${n}</b><small>${d}</small></div>${btn(a,COIN+' '+fmt(cost),s.fish<cost,'buy')}</div>`;
@@ -182,7 +199,7 @@ setTimeout(()=>{m.classList.add('open');tone([500,800,600],.4,'triangle',.2);fly
 setTimeout(()=>{m.classList.remove('boxing','open');intro=false;draw(true)},3200)}
 function draw(anim){if(intro&&!anim)return;key=shop||tab,html='<div class="lights">'+'<i></i>'.repeat(12)+'</div>'+view(),m=$('m');
 document.body.className=shop;$('snow').hidden=!s.fx;
-if(anim||html!==prev&&document.activeElement.id!=='name'){m.style.setProperty('--d',-(Date.now()%60000)/1000+'s');m.innerHTML=prev=html;if($('name')){$('name').value=s.name;$('name').oninput=e=>{s.name=e.target.value;save()}}}
+if(anim||html!==prev&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){m.style.setProperty('--d',-(Date.now()%60000)/1000+'s');m.innerHTML=prev=html;if($('name')){$('name').value=s.name;$('name').oninput=e=>{s.name=e.target.value;save()}}}
 $('n').hidden=!s.start||gate()||s.banned;if(!$('n').innerHTML)$('n').innerHTML=['Друзья','Задания','Кот','Магазин','Гардероб'].map((t,i)=>btn('tab'+t,`<i>${['👥','📋','🐱','🛍️','👕'][i]}</i>${t}`,0,'')).join('');
 [...$('n').children].forEach(b=>b.className=b.dataset.a==='tab'+tab?'on':'')}
 function fly(t,c,x,y){const e=document.createElement('span');e.className=c;e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),800)}
@@ -211,10 +228,11 @@ else if(a==='feed'){tab='Магазин';shop='food';anim=true}
 else if(a.startsWith('pk'))look=+a.slice(2);
 else if(a.startsWith('sp')){const u=sponsors[+a.slice(2)];tg&&tg.openTelegramLink?tg.openTelegramLink(u):open(u)}else if(a==='verify')tasks(true);
 else if((a==='tabЗадания'||a==='gostar')&&(tasks(),false)){}
+else if(a.startsWith('ad:'))admAct(a);
 else if(a==='order')order();else if(a.startsWith('s:'))act('/admin/send',{to:+a.slice(2)});
 else if(a==='hook')act('/admin/hook',{});else if(a.startsWith('g:')){const x=a.split(':');const v=Math.floor(Math.abs(+admAmt));v?act('/admin/give',{to:+x[1],amount:v*+x[2]}):toast('Впиши сумму')}else if(a.startsWith('b:')){const x=a.split(':');act('/admin/ban',{to:+x[1],v:+x[2]})}
 else if(a.startsWith('tab')){tab=a.slice(3);shop='';anim=true}
-else if(a.startsWith('go')){shop=a.slice(2);anim=true;if(shop==='adm')api('/admin').then(r=>{people=r&&r.list||[];draw()})}
+else if(a.startsWith('go')){shop=a.slice(2);anim=true;if(shop==='adm')loadAdm()}
 else if(a.startsWith('tr:')){const x=a.split(':');send(+x[1],+x[2])}
 else if(a.startsWith('col'))s.color=i;
 else if(a==='start'){s.start=true;s.born=Date.now();anim=true;setTimeout(boxIntro,0)}
