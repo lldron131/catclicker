@@ -115,7 +115,7 @@ const gold=v=>{s.gold=rnd(s.gold+v);return v};
 const CHANNELS=[];
 let seen=[];
 const gate=()=>CHANNELS.length>0&&!s.sub;
-const API=''; // адрес сервера, например https://kotoklik.имя.workers.dev
+const API='https://kotoklik.maksimzobov12.workers.dev';
 let friends=[],people=null;
 async function api(path,body){if(!API||!tg||!tg.initData)return null;try{const r=await fetch(API+path,{method:'POST',body:JSON.stringify({init:tg.initData,...body})});return await r.json()}catch(e){return null}}
 async function sync(){if(!s.start)return;const r=await api('/sync',{coins:Math.floor(s.fish),name:s.name,ref:s.ref});if(!r||r.error)return;if(r.inbox){s.fish+=r.inbox;s.locked=(s.locked||0)+r.inbox;toast('+'+fmt(r.inbox)+' монет от друзей')}s.admin=r.admin;friends=r.friends;save();draw()}
