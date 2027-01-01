@@ -242,7 +242,7 @@ const OF=()=>[...new Set([2,4,...(s.furn||[])])];
 const placed=i=>OF().includes(i)&&!(s.off||[]).includes(i);
 const shadow=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r/6}" fill="#2a0e04" opacity=".25"/>`;
 const FA={
-6:`<circle cx="166" cy="40" r="22" fill="#f6dcae" stroke="#9a5a2c" stroke-width="5"/><path d="M166 25v3m0 24v3m-15-15h3m24 0h3" stroke="#6b3a1c" stroke-width="2"/><path d="M166 40V29M166 40l9 5" stroke="#4a2416" stroke-width="3" stroke-linecap="round"/><circle cx="166" cy="40" r="2.5" fill="#b23a3a"/>`,
+6:`<g transform="translate(92 74)"><circle cx="166" cy="40" r="22" fill="#f6dcae" stroke="#9a5a2c" stroke-width="5"/><path d="M166 25v3m0 24v3m-15-15h3m24 0h3" stroke="#6b3a1c" stroke-width="2"/><path d="M166 40V29M166 40l9 5" stroke="#4a2416" stroke-width="3" stroke-linecap="round"/><circle cx="166" cy="40" r="2.5" fill="#b23a3a"/></g>`,
 7:`<ellipse cx="318" cy="336" rx="56" ry="5" fill="#2a0e04" opacity=".25"/><rect x="268" y="304" width="36" height="30" rx="4" fill="#c9464a"/><rect x="282" y="304" width="8" height="30" fill="#f2c35a"/><path d="M286 304q-14-2-10-10t10 10q4-18 10-10t-10 10" fill="#f2c35a"/><rect x="310" y="314" width="26" height="22" rx="3" fill="#4d7fb0"/><rect x="320" y="314" width="6" height="22" fill="#f6e3c0"/><rect x="340" y="298" width="32" height="38" rx="4" fill="#5d9463"/><rect x="352" y="298" width="8" height="38" fill="#c9464a"/>`,
 8:`<g stroke="#fff4dd" stroke-width="2">${[28,60,104].map((x,i)=>`<path d="M${x} 186h13v18q0 12-11 12q-10 0-10-7q1-6 8-6Z" fill="${['#c9464a','#5d9463','#c9464a'][i]}"/><rect x="${x-1}" y="183" width="15" height="7" rx="3" fill="#fff4dd"/>`).join('')}</g>`,
 4:`<ellipse cx="208" cy="310" rx="138" ry="28" fill="#c9785c"/><ellipse cx="208" cy="310" rx="116" ry="21" fill="#efd3b0"/><ellipse cx="208" cy="310" rx="94" ry="15" fill="none" stroke="#c9785c" stroke-width="3" stroke-dasharray="2 7"/>`,
@@ -258,13 +258,13 @@ const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
 const btn=(a,l,off,c='red')=>`<button class="${c}" data-a="${a}" ${off?'disabled':''}>${l}</button>`;
 const row=(n,d,b)=>`<div class="box row"><div><b>${n}</b><small>${d}</small></div>${b}</div>`;
 const card=(e,n,d,b)=>`<div class="box"><div class="big">${e}</div><b>${n}</b><small>${d}</small>${b}</div>`;
-const UP=[['Почесать за ухом','+3 за тап',20],['Миска корма','+3 за тап',66],['Кошачий дворец','+10 за тап',5000]];
+const UP=[['Почесать за ухом','+1 за тап',20],['Миска корма','+3 за тап',66],['Кошачий дворец','+10 за тап',5000]];
 const price=i=>Math.floor(UP[i][2]*1.15**s.up[i]),power=()=>1+3*(s.lv-1)+s.up[0]+3*s.up[1]+10*s.up[2]+Object.values(s.worn).reduce((a,i)=>a+(i!=null&&ITEMS[i][3]||0),0);
 let boost=0,gift=false,pet=null,petted=false;
 const tapValue=()=>Math.max(1,Math.round(power()*(boost?2.5:1)*(Date.now()<s.slow?.5:1)));
 const XP=[[1,500],[5,2250],[10,4450]];
 function unlock(){let name='';ITEMS.forEach((it,i)=>{if(it[4]&&s.lv>=it[4]&&!s.own.includes(i)){s.own.push(i);name=it[0]}});return name}
-function addXp(n){s.xp+=n;while(s.xp>=100){s.xp-=100;s.lv++;s.fish+=10000;const gift=unlock();toast('Уровень '+s.lv+'! +1 за тап и +'+fmt(10000)+' монет'+(gift?'. Новый наряд: '+gift:'')+' 🎉')}}
+function addXp(n){s.xp+=n;while(s.xp>=100){s.xp-=100;s.lv++;s.fish+=10000;const gift=unlock();toast('Уровень '+s.lv+'! +3 за тап и +'+fmt(10000)+' монет'+(gift?'. Новый наряд: '+gift:'')+' 🎉')}}
 function toast(t){const x=document.createElement('div');x.className='toast';x.textContent=t;document.body.appendChild(x);setTimeout(()=>x.remove(),2500)}
 const TASKS=()=>[['Ежедневный вход','раз в день',5,true],['Тапни 100 раз',Math.min(s.taps,100)+' из 100',0.7,s.taps>=100],['Покорми кота','сегодня',0.7,s.fed>0],['Купи что-нибудь','сегодня',0.7,s.bought>0]];
 const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
@@ -300,7 +300,7 @@ let sending=false;
 async function send(to,amount){if(sending||s.fish<amount)return;sending=true;await sync();const r=await api('/send',{to,amount});if(r&&r.ok){s.fish-=amount;s.locked=Math.max(0,(s.locked||0)-amount);save();toast('Отправлено, друг получит '+fmt(amount*.75))}else toast('Перевод не прошёл');sending=false;draw()}
 const esc=t=>String(t).replace(/</g,'&lt;');
 const RULES=`<div class="box" style="text-align:left"><h3>Правила</h3><small>• Тапай по котику и копи монеты.<br>• Корми его: на нуле сытости он засыпает на 3 часа.<br>• Зелёную точку жми за 2,5 секунды: следующий тап x2.5.<br>• Пропустил раз: минуту доход вдвое меньше. Два раза подряд: сгорают монеты за последнюю минуту.<br>• Автокликеры запрещены.</small></div>`;
-const own=()=>s.fish-Math.min(s.locked||0,s.fish);
+const own=()=>s.fish;
 // траты сначала уменьшают подаренные монеты
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.dataset.a==='swap')return;const before=s.fish;queueMicrotask(()=>setTimeout(()=>{if(s.fish<before&&!el.dataset.a.startsWith('tr:')){s.locked=Math.max(0,(s.locked||0)-(before-s.fish));save();draw()}},0))},true);
 const order=async v=>{if(req>0)return toast('Заявка уже отправлена, жди подарок 🎁');if(s.gold<v)return toast('Нужно ещё '+rnd(v-s.gold)+' 🌟');await sync();const r=await api('/withdraw',{price:v});if(r&&r.ok){s.gold=Math.round((s.gold-v)*100)/100;req=v;save();toast('Заявка принята! Подарок придёт после проверки 🎁')}else toast(r&&r.error||'нет связи');draw()};
@@ -311,8 +311,9 @@ const label=p=>p[0]+' '+(p[1]?fmt(p[1]):p[2]);
 function openCase(){if(s.got.includes(0))return;const win=pick(),list=Array.from({length:40},(_,i)=>i===32?win:pick());s.got.push(0);if(win[1])s.fish+=win[1];else s.gold=Math.round((s.gold+win[2])*100)/100;save();
 const o=document.createElement('div');o.className='reelbg';o.innerHTML=`<h2>Открываем…</h2><div class="reel"><div>${list.map(p=>`<span>${label(p)}</span>`).join('')}</div></div>`;document.body.appendChild(o);
 const t=o.querySelector('.reel>div');t.offsetWidth;t.style.transform=`translateX(${-(32*100+50)}px)`;
-for(let i=0;i<22;i++)setTimeout(()=>tone([900,700],.04,'square',.08),i*i*8.5);
-setTimeout(()=>{o.querySelector('h2').textContent='Выпало: '+label(win)+' 🎉';tone([660,990,1320],.4,'triangle',.25)},4300);setTimeout(()=>{o.remove();draw(true)},6200)}
+tone([180,520],.5,'sine',.14);
+for(let i=0;i<30;i++)setTimeout(()=>{const n=[523,587,659,784,880][i%5];tone([n*(1+i/60),n],.07,'triangle',.13)},200+i*i*4.3);
+setTimeout(()=>{o.querySelector('h2').textContent='Выпало: '+label(win)+' 🎉';[523,659,784,1047].forEach((n,i)=>setTimeout(()=>{tone([n],.5,'triangle',.18);tone([n*2],.35,'sine',.07)},i*110));setTimeout(()=>[1568,2093,2637].forEach((n,i)=>setTimeout(()=>tone([n],.18,'sine',.07),i*70)),500)},4300);setTimeout(()=>{o.remove();draw(true)},6200)}
 let diag=null,admAmt='',admText='',admFind='',admTab=0,stats={},sure=false,sending_='';
 const loadAdm=async()=>{const l=await api('/admin');people=l&&l.list||[];stats=l&&l.stats||{};draw()};
 const uCard=u=>`<div class="box ucard"><div class="row"><div class="ava">${esc(u.name||'?')[0]}</div><div style="flex:1"><b>${esc(u.name)}${u.banned?' ⛔':''}</b><small>ID ${u.id}</small></div><span class="pill">${COIN} ${fmt(u.coins)}</span></div><small>Подписок ${u.subs} · подозрений ${u.flags}</small>${u.req>0?btn('s:'+u.id,'🎁 Отправить подарок за '+u.req+' ⭐',0,'cta'):''}<div class="acts">${btn('g:'+u.id+':1','➕ Пополнить',0,'plus')}${btn('g:'+u.id+':-1','➖ Забрать',0,'')}${btn('ad:one:'+u.id,'✉️ Написать',0,'')}${btn('b:'+u.id+':'+(u.banned?0:1),u.banned?'✅ Разбанить':'⛔ Бан')}</div></div>`;
@@ -386,7 +387,7 @@ if(tab==='Кот')return `<div class="hud"><div class="ring" data-a="goprof" sty
 <div class="goal"><small>🧸 До мишки: ${s.gold} из 15 🌟</small>${bar(Math.min(100,s.gold/15*100))}</div>`;
 if(tab==='Друзья')return `<h2 class="box">Друзья</h2><div class="box"><svg viewBox="80 120 250 320" style="height:200px">${cat()}</svg><b>Позови друга в Котоклик</b><small>друг получит 30 000 монет. Тебе 50 000, когда друг выполнит 5 спонсорских заданий</small></div>${btn('ref','Пригласить друга')}`+``+(!API?'<div class="box">Список заработает после запуска сервера</div>':friends.length?friends.map(f=>`<div class="box"><b>${esc(f.name)}</b></div>`).join(''):'<div class="box">Пока никого. Позови друга!</div>');
 if(tab==='Задания'){const done1=s.got.includes(0),prog=[0,[Math.min(s.taps,100),100],[Math.min(s.fed,1),1],[Math.min(s.bought,1),1]];
-return head('Задания','tabКот')+`<div class="box case">${pic('a3','wideic')}<b>Ежедневный кейс</b><small>${done1?'новый через '+new Date(new Date().setHours(24,0,0,0)-Date.now()).toISOString().slice(11,19):'монеты или звёздочки'}</small>${btn('case',done1?'Открыт ✅':'Открыть кейс',done1,'cta')}</div><h3 class="sect">Приветственные · один раз</h3>`+TASKS().map((q,i)=>i?`<div class="box row">${pic(['a0','a0','f3','a3'][i])}<div style="flex:1"><b>${q[0]}</b>${bar(prog[i][0]/prog[i][1]*100)}<small>${prog[i][0]} из ${prog[i][1]}</small></div>${btn('task'+i,s.got.includes(i)?'✓':'+'+q[2]+' 🌟',!q[3]||s.got.includes(i))}</div>`:'').join('')+'<h3 class="sect">Спонсорские</h3>'+(sponsors.length?sponsors.map((c,i)=>{const ok=seenT.includes(c);return row('Спонсор '+(i+1),ok?'выполнено':'+1 000 монет',ok?'<b>✅</b>':opened.includes(c)?btn('vf'+i,'Проверить',0,'cta2'):btn('sp'+i,'Подписаться'))}).join(''):'<div class="box">Нет заданий</div>')}
+return head('Задания','tabКот')+`<div class="box case">${pic('a3','wideic')}<b>Ежедневный кейс</b><small>${done1?'новый через '+new Date(new Date().setHours(24,0,0,0)-Date.now()).toISOString().slice(11,19):'монеты или звёздочки'}</small>${btn('case',done1?'Открыт ✅':'Открыть кейс',done1,'cta')}</div><h3 class="sect">Приветственные · один раз</h3>`+TASKS().map((q,i)=>i?`<div class="box row">${pic(['a0','a0','f3','a3'][i])}<div style="flex:1"><b>${q[0]}</b>${bar(prog[i][0]/prog[i][1]*100)}<small>${prog[i][0]} из ${prog[i][1]}</small></div>${btn('task'+i,s.got.includes(i)?'✓':'+'+q[2]+' 🌟',!q[3]||s.got.includes(i))}</div>`:'').join('')+'<h3 class="sect">Спонсорские</h3>'+(sponsors.length?sponsors.map((c,i)=>{const ok=seenT.includes(c);return row('Спонсор '+(i+1),ok?'выполнено':'+20 000 монет',ok?'<b>✅</b>':opened.includes(c)?btn('vf'+i,'Проверить',0,'cta2'):btn('sp'+i,'Подписаться'))}).join(''):'<div class="box">Нет заданий</div>')}
 if(tab==='Гардероб'){const it=ITEMS[look],has=s.own.includes(look),on=s.worn[it[1]]===look;return `${head('Гардероб','tabКот')}<div class="seg">${[["head","🎩 Голова"],["neck","🎀 Шея"],["face","👓 Лицо"]].map(c=>btn("wc"+c[0],c[1],0,wcat===c[0]?"on":"")).join("")}</div>
 <div class="spot">${btn('prev','‹',0,'arr')}<svg viewBox="70 90 270 340">${cat(look)}</svg>${btn('next','›',0,'arr')}</div>
 <span class="per">${it[0]} · ${it[3]?'бонус +'+it[3]+' за тап':'для красоты'}</span>
@@ -465,6 +466,6 @@ else if(a.startsWith('xp')){s.fish-=XP[i][1];addXp(XP[i][0])}
 else if(a==='swap'){s.fish-=50000;gold(0.5)}
 else if(a.startsWith('task')){gold(TASKS()[i][2]);s.got.push(i)}
 if(a.startsWith('tab')){const c=document.createElement('div');c.className='curtain';c.innerHTML=`<svg viewBox="55 80 280 260"><circle cx="195" cy="230" r="128" fill="#ffe9b0"/>${cat()}</svg><b>Котоклик</b><div class="paws"><i>🐾</i><i>🐾</i><i>🐾</i></div>`;document.body.appendChild(c);setTimeout(()=>c.remove(),800)}
-sfx(a==='curtain'?'curtain':anim?'tab':/^(food|up|xp|buy|fu|swap|box|case)/.test(a)?'coin':'click');if(anim)help=false;save();draw(anim)});
+a!=='case'&&sfx(a==='curtain'?'curtain':anim?'tab':/^(food|up|xp|buy|fu|swap|box|case)/.test(a)?'coin':'click');if(anim)help=false;save();draw(anim)});
 setInterval(()=>{if(dot&&Date.now()-dot.t>2500)burn();tick();draw()},1000);unlock();tick();draw(true);checkGate();setInterval(()=>{if(shop==='adm')loadAdm()},5000);sync();setInterval(()=>sync(),20000);
 </script></body></html>
